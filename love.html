@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Landing - TikTok Version</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @keyframes blink { 50% { opacity: 0; } }
+        .cursor-blink { animation: blink 1s step-end infinite; }
+    </style>
+</head>
+<body class="bg-[#0b0c10] text-white font-mono min-h-screen flex items-center justify-center overflow-hidden select-none">
+
+    <div id="terminal-screen" class="z-10 text-center max-w-md p-6">
+        <div class="text-left mb-6 text-sm md:text-base tracking-wide space-y-1">
+            <p class="text-pink-500">[system] Initializing heart.PROTOCOL_v2.0...</p>
+            <p class="text-gray-400">[status] Done.</p>
+            <p class="text-green-400 pt-2">> One encrypted package found for you.</p>
+        </div>
+        
+        <button id="decrypt-btn" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg shadow-pink-900/50 transition-all transform hover:scale-105 active:scale-95 tracking-wider uppercase text-sm border border-pink-400 cursor-pointer">
+            🔓 Decrypt Message
+        </button>
+        
+        <p class="text-gray-500 text-xs mt-4 italic">(or just click anywhere)</p>
+    </div>
+
+    <div id="heart-screen" class="absolute inset-0 hidden w-full h-full"></div>
+
+    <script>
+        const terminalScreen = document.getElementById('terminal-screen');
+        const heartScreen = document.getElementById('heart-screen');
+        const decryptBtn = document.getElementById('decrypt-btn');
+
+        function startHeartEffect() {
+            terminalScreen.classList.add('hidden');
+            heartScreen.classList.remove('hidden');
+            heartScreen.innerHTML = ''; 
+
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            // Skala ukuran bentuk love agar pas di layar HP/Laptop
+            const scale = Math.min(window.innerWidth, window.innerHeight) / 30;
+
+            // --- TAHAP 1: MEMBENTUK GARIS LUAR (OUTLINE) HATI ---
+            // Ini yang bikin bentuknya melengkung halus dan berurutan seperti di video
+            const totalOutline = 120; 
+            let globalDelay = 0;
+
+            for (let i = 0; i < totalOutline; i++) {
+                // Berjalan dari sudut 0 sampai 2 PI (Melingkar sempurna)
+                const angle = (i / totalOutline) * Math.PI * 2;
+
+                // Rumus matematika kurva jantung murni
+                const heartX = 16 * Math.pow(Math.sin(angle), 3);
+                const heartY = 13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle);
+
+                const targetX = centerX + heartX * scale;
+                const targetY = centerY - heartY * scale;
+
+                createHeartText(targetX, targetY, globalDelay);
+                globalDelay += 15; // Jeda tipis antar teks agar mengalir rapi satu per satu
+            }
+
+            // --- TAHAP 2: MENGISI BAGIAN DALAM HATI (FILL) ---
+            // Muncul secara bertahap setelah garis luar mulai terbentuk
+            const totalFill = 230; 
+            
+            // Menggunakan pengali lapisan dalam (layering) agar sebarannya rapi tidak menumpuk
+            for (let layer = 1; layer <= 5; layer++) {
+                const r_scale = layer / 5 * 0.85; // Mengontrol jarak radius ke pusat
+                const pointsInLayer = Math.floor(totalFill / 5);
+
+                for (let i = 0; i < pointsInLayer; i++) {
+                    const angle = (i / pointsInLayer) * Math.PI * 2 + (layer * 0.5); // Offset sudut agar tidak sejajar kaku
+
+                    const heartX = 16 * Math.pow(Math.sin(angle), 3);
+                    const heartY = 13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle);
+
+                    // Tambahkan sedikit variasi acak agar terlihat alami tapi tetap terkontrol jaraknya
+                    const noiseX = (Math.random() - 0.5) * 12;
+                    const noiseY = (Math.random() - 0.5) * 12;
+
+                    const targetX = centerX + (heartX * scale * r_scale) + noiseX;
+                    const targetY = centerY - (heartY * scale * r_scale) + noiseY;
+
+                    // Bagian dalam muncul secara sekuensial setelah outline terbentuk
+                    createHeartText(targetX, targetY, globalDelay);
+                    globalDelay += 8; 
+                }
+            }
+        }
+
+        // Fungsi pembantu untuk membuat dan menganimasikan elemen teks individual
+        function createHeartText(targetX, targetY, delay) {
+            const el = document.createElement('div');
+            el.innerText = 'i love you';
+            el.className = 'absolute text-pink-500 font-bold transition-all duration-[2000ms] ease-out pointer-events-none text-[10px] md:text-xs whitespace-nowrap';
+            
+            // Efek glow merah muda menyala persis seperti video
+            el.style.textShadow = '0 0 6px rgba(236, 72, 153, 0.9), 0 0 15px rgba(236, 72, 153, 0.5)';
+
+            // Posisi Awal: Tersebar acak di layar saat pertama kali di-render
+            const randomX = Math.random() * window.innerWidth;
+            const randomY = Math.random() * window.innerHeight;
+            el.style.left = `${randomX}px`;
+            el.style.top = `${randomY}px`;
+            el.style.opacity = '0';
+            el.style.transform = `scale(${Math.random() * 0.3 + 0.65})`;
+
+            heartScreen.appendChild(el);
+
+            // Jalankan animasi pergeseran sesuai antrean delay masing-masing
+            setTimeout(() => {
+                // -24px bertujuan menyeimbangkan panjang teks agar titik tengahnya pas di koordinat
+                el.style.left = `${targetX - 24}px`; 
+                el.style.top = `${targetY}px`;
+                el.style.opacity = (Math.random() * 0.3 + 0.7).toFixed(2);
+            }, delay);
+        }
+
+        // Trigger Tombol & Body
+        decryptBtn.addEventListener('click', (e) => { e.stopPropagation(); startHeartEffect(); });
+        document.body.addEventListener('click', () => { if (!terminalScreen.classList.contains('hidden')) startHeartEffect(); });
+
+        // Auto-reset jika orientasi layar berubah
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            if (terminalScreen.classList.contains('hidden')) {
+                resizeTimeout = setTimeout(() => { startHeartEffect(); }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
